@@ -93,7 +93,7 @@ export const STORAGE_KEYS = {
 
 export const PAGINATION = {
   PAGE: 1,
-  LIMIT: 5,
+  LIMIT: 4,
   SEARCH: "",
   MAX_PAGE_SIZE: 100,
   MIN_PAGE_SIZE: 1,

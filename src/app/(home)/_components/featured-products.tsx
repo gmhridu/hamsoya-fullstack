@@ -1,10 +1,21 @@
-import { Button } from "@/components/ui/button";
-import { ArrowRightIcon } from "lucide-react";
-import Link from "next/link";
-import { FeaturedProductCard } from "./featured-products-card";
 import {
   ErrorView,
+  FeaturedProductsSkeleton,
 } from "@/components/state-view-component";
+import { Button } from "@/components/ui/button";
+import { prefetchProducts } from "@/features/products/server/prefetch";
+import { HydrateClient, trpc } from "@/trpc/server";
+import { inferInput } from "@trpc/tanstack-react-query";
+import { ArrowRightIcon } from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+import { FeaturedProductCard } from "./featured-products-card";
+import { getInitialCartBookmarkState } from "@/lib/server/cart-bookmark-cookies";
+
+type FeaturedProductsProps = {
+  searchParams: inferInput<typeof trpc.product.get>;
+};
 
 export const FeaturedProductError = () => {
   return (
@@ -14,7 +25,21 @@ export const FeaturedProductError = () => {
   );
 };
 
-export const FeaturedProducts = () => {
+export const FeaturedProductsLoading = () => {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <FeaturedProductsSkeleton />
+    </div>
+  );
+};
+
+export const FeaturedProducts = async ({
+  searchParams,
+}: FeaturedProductsProps) => {
+  await prefetchProducts(searchParams);
+
+  const { cartCount, bookmarkCount } = await getInitialCartBookmarkState();
+
   return (
     <section className="py-16 bg-muted/30">
       <div className="container mx-auto">
@@ -37,9 +62,16 @@ export const FeaturedProducts = () => {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <FeaturedProductCard />
-        </div>
+        <HydrateClient>
+          <ErrorBoundary fallback={<FeaturedProductError />}>
+            <Suspense fallback={<FeaturedProductsLoading />}>
+              <FeaturedProductCard
+                initialBookmarkCount={bookmarkCount}
+                initialCartCount={cartCount}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        </HydrateClient>
 
         {/* Call to Action */}
         <div className="mt-12 text-center">

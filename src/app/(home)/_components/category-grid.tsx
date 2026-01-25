@@ -32,7 +32,7 @@ export const CategoryLoading = () => {
 export const CategoryGridClient = async ({
   searchParams,
 }: CategoryGridClientProps) => {
-  prefetchCategories(searchParams);
+  await prefetchCategories(searchParams);
 
   return (
     <section className="py-16 bg-background">

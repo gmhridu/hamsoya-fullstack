@@ -1,27 +1,29 @@
 "use client";
 
-import { FEATURED_PRODUCTS_QUERY } from "@/features/products/server/prefetch";
+import { useSuspenseFeaturedProducts } from "@/features/products/hooks/use-products";
 import { ProductCard } from "./product-card";
-import { useProducts } from "@/features/products/hooks/use-products";
-import { FeaturedProductsSkeleton } from "@/components/state-view-component";
-import { FeaturedProductError } from "./featured-products";
 
-export const FeaturedProductCard = () => {
-  const { data, isError, isLoading } = useProducts(FEATURED_PRODUCTS_QUERY);
+interface FeaturedProductsCardProps {
+  initialCartCount?: number;
+  initialBookmarkCount?: number;
+}
 
-  if (isError) {
-    return <FeaturedProductError />;
-  }
-
-  if (!data || isLoading) {
-    return <FeaturedProductsSkeleton />;
-  }
+export const FeaturedProductCard = ({
+  initialCartCount,
+  initialBookmarkCount,
+}: FeaturedProductsCardProps) => {
+  const { data } = useSuspenseFeaturedProducts();
 
   return (
-    <>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {data.products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard
+          key={product.id}
+          product={product}
+          initialCartCount={initialCartCount}
+          initialBookmarkCount={initialBookmarkCount}
+        />
       ))}
-    </>
+    </div>
   );
 };

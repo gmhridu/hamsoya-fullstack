@@ -1,6 +1,6 @@
 import { AdminCategoryFilterSchema } from "@/features/category/interface/category.interface";
 import { useTRPC } from "@/trpc/client";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import z from "zod";
 import { useCategoryParams } from "./use-category-params";
 
