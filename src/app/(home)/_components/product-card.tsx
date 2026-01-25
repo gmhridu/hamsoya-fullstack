@@ -19,28 +19,51 @@ import randomColor from "randomcolor";
 // import { getStockState, STOCK_UI } from "@/utils/stock-states";
 import { useBookmarkStore } from "@/store/use-bookmark-store";
 import { useCartStore } from "@/store/use-cart-store";
+import { useEffect, useState } from "react";
 
 interface ProductCardProps {
   product: Product;
+  initialCartCount?: number;
+  initialBookmarkCount?: number;
   className?: string;
 }
 
-export const ProductCard = ({ product, className }: ProductCardProps) => {
+export const ProductCard = ({
+  product,
+  className,
+  initialCartCount = 0,
+  initialBookmarkCount = 0,
+}: ProductCardProps) => {
+  const [instantCartQty, setInstantCartQty] = useState(initialCartCount);
+  const [instantBookmarked, setInstantBookmarked] = useState(
+    initialBookmarkCount > 0,
+  );
+
   const addItem = useCartStore((state) => state.optimisticAddItem);
   const updateItemQuantity = useCartStore(
     (state) => state.optimisticUpdateItemQuantity,
   );
-  const cartQuantity = useCartStore((state) =>
+  const storeCartQty = useCartStore((state) =>
     state.getItemQuantity(product.id),
   );
 
-  const isProductBookmarked = useBookmarkStore((state) =>
+  const storeBookmarked = useBookmarkStore((state) =>
     state.isBookmarked(product.id),
   );
   const toggleBookmark = useBookmarkStore(
     (state) => state.toggleBookmarkOptimistic,
   );
 
+  useEffect(() => {
+    setInstantCartQty(storeCartQty);
+  }, [storeCartQty]);
+
+  useEffect(() => {
+    setInstantBookmarked(storeBookmarked);
+  }, [storeBookmarked]);
+
+  const cartQuantity = instantCartQty;
+  const isProductBookmarked = instantBookmarked;
   const isProductInCart = cartQuantity > 0;
 
   const isListView = className?.includes("flex-row");
@@ -84,25 +107,31 @@ export const ProductCard = ({ product, className }: ProductCardProps) => {
   const handleToggleBookmark = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    setInstantBookmarked((v) => !v);
+
     toggleBookmark(product);
   };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    setInstantCartQty(1);
     addItem(product, 1);
   };
 
   const handleIncrease = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    updateItemQuantity(product.id, cartQuantity + 1);
+    setInstantCartQty((q) => q + 1);
+    updateItemQuantity(product.id, storeCartQty + 1);
   };
 
   const handleDecrease = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    updateItemQuantity(product.id, cartQuantity - 1);
+    const next = cartQuantity - 1;
+    setInstantCartQty(next);
+    updateItemQuantity(product.id, next);
   };
 
   const hasDiscount =
@@ -491,7 +520,7 @@ export const ProductCard = ({ product, className }: ProductCardProps) => {
                       ✓ In Stock
                     </span>
                     <span className="text-orange-600 font-medium">
-                      Only 8 left
+                      Only {product.stock_quantity} left
                     </span>
                   </>
                 ) : (
